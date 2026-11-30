@@ -1,5 +1,11 @@
 name: CI
 
+# See the note in ai-exam-mentor's workflow for why this publishes a branch
+# rather than using actions/deploy-pages.
+#
+# One-time repository setting: Settings -> Pages -> Build and deployment ->
+# Source -> "Deploy from a branch" -> branch `gh-pages`, folder `/ (root)`.
+
 on:
   push:
     branches: [main]
@@ -7,12 +13,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: publish
   cancel-in-progress: true
 
 jobs:
@@ -28,10 +32,11 @@ jobs:
 
       - run: pip install -r python/requirements.txt
 
-      # Regenerate from the committed seed and assert the stream is byte-identical
-      # to the committed one. If the generator changes, this fails and the author
-      # has to commit the new data — the numbers in results/ can never be from a
-      # version of the generator that is no longer in the repo.
+      # Regenerate from the committed seed and assert the stream is
+      # byte-identical to the committed one. If the generator changes, this
+      # fails and the author has to commit the new data — the numbers in
+      # results/ can never be from a version of the generator that is no
+      # longer in the repo.
       - name: Regenerate events from the seed
         run: |
           gunzip -kf data/events.csv.gz
@@ -62,25 +67,16 @@ jobs:
             exit 1
           fi
 
-      # PREREQUISITE, ONCE PER REPOSITORY: Settings -> Pages -> Build and
-      # deployment -> Source -> "GitHub Actions". This step cannot do it for
-      # you: `enablement: true` needs administration:write, which the Actions
-      # token is not granted, and it fails with "Resource not accessible by
-      # integration".
-      - uses: actions/configure-pages@v5
+      - name: Publish to gh-pages
         if: github.ref == 'refs/heads/main'
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dashboard
-
-  deploy:
-    needs: reproduce
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+        run: |
+          touch dashboard/.nojekyll
+          cd dashboard
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish built dashboard from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
