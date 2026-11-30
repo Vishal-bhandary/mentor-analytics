@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# The uncompressed stream is 26 MB and regenerates from events.csv.gz or the seed.
+data/events.csv
