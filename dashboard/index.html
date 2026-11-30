@@ -1,125 +1,200 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mentor — Funnel &amp; Retention</title>
-<meta name="description" content="Funnel, retention and experiment teardown of the Mentor UPSC prep product.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a5de0'/%3E%3Cpath d='M8 23V9h3v14H8zm6.5 0V13h3v10h-3zM21 23V17h3v6h-3z' fill='white'/%3E%3C/svg%3E">
+<title>Mentor — where learners fall out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300..600&display=swap">
+<meta name="description" content="Funnel, retention and experiment teardown of the Mentor UPSC preparation product.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbfaf7'/%3E%3Crect x='6' y='4' width='1.2' height='24' fill='%23dfdbd1'/%3E%3Cpath d='M11 23V11h2.6v12H11zm5.7 0v-8h2.6v8h-2.6zm5.7 0v-5H25v5h-2.6z' fill='%2316181d'/%3E%3Cpath d='M10 26.5Q17 24.5 25 26.5' fill='none' stroke='%23ae2c21' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f6f7fb;--surface:#fff;--border:#e3e6ef;--text:#14161f;--dim:#5b6276;--faint:#8d94a8;
---accent:#5a5de0;--ok:#0f9d6b;--warn:#b7791f;--bad:#d6453d;--muted-line:#a8adbf;--r:14px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0c10;--surface:#14161c;
---border:#262a35;--text:#e9ebf2;--dim:#a2a9ba;--faint:#6b7282;--accent:#7c7ff2;--ok:#3ddc97;
---warn:#f5c451;--bad:#ff6b6b;--muted-line:#4b5165}}
+:root{
+  --paper:#fbfaf7; --paper-sunk:#f1efe9; --paper-raised:#fff;
+  --ink:#16181d; --ink-soft:#5b606b; --ink-faint:#8d919b;
+  --rule:#dfdbd1; --rule-strong:#c6c1b4;
+  --red-pen:#ae2c21; --red-pen-soft:#f3e3e1;
+  --blue-pen:#2a4a72; --green-pen:#2f6b4f; --amber-pen:#8a6116;
+  --margin-w:60px;
+  --sans:'Public Sans',ui-sans-serif,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader',ui-serif,Georgia,serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#14161a; --paper-sunk:#0f1114; --paper-raised:#1b1e24;
+  --ink:#eceae5; --ink-soft:#a0a39c; --ink-faint:#70737c;
+  --rule:#2c2f36; --rule-strong:#434750;
+  --red-pen:#e8695c; --red-pen-soft:#35201e;
+  --blue-pen:#86aad8; --green-pen:#6fc49b; --amber-pen:#d7a84a;
+}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
-h1{font-size:1.9rem;letter-spacing:-.02em;margin:0 0 6px}
-h2{font-size:1.1rem;letter-spacing:-.01em;margin:0 0 4px}
-.sub,.lead{color:var(--dim)}
-.lead{margin:0 0 28px;font-size:15px;max-width:72ch}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:18px}
-.eyebrow{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
-.note{font-size:13px;color:var(--dim);margin:12px 0 0}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
-.kpi .n{font-size:1.7rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-th{text-align:left;font-weight:600;color:var(--faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:0 10px 8px 0;border-bottom:1px solid var(--border)}
-td{padding:9px 10px 9px 0;border-bottom:1px solid var(--border)}
+body{margin:0;background:var(--paper-sunk);color:var(--ink);
+  font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.015em;line-height:1.2}
+h1{font-size:clamp(1.7rem,1.2rem+1.8vw,2.3rem)}
+h2{font-size:1.22rem}
+h3{font-size:1rem;font-weight:600}
+p{margin:0 0 .8em}p:last-child{margin-bottom:0}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--red-pen)}
+code{font-family:var(--mono);font-size:.88em}
+
+/* The report is a sheet on a desk, with a ruled margin. */
+.sheet{max-width:900px;margin:30px auto 80px;background:var(--paper);
+  border:1px solid var(--rule);
+  box-shadow:0 1px 2px rgba(22,24,29,.04),0 10px 30px -22px rgba(22,24,29,.25);
+  display:grid;grid-template-columns:var(--margin-w) minmax(0,1fr);
+  padding:0 36px 64px;position:relative}
+.sheet::before{content:'';position:absolute;top:0;bottom:0;
+  left:calc(36px + var(--margin-w) - 1px);width:1px;background:var(--rule)}
+.sheet>*{grid-column:2}
+
+.masthead{padding:46px 0 26px;padding-left:26px;border-bottom:1px solid var(--rule-strong)}
+.masthead h1{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
+.masthead p{color:var(--ink-soft);margin-top:10px;max-width:62ch}
+
+.section{padding-left:26px;padding-top:40px}
+.section-head{padding-bottom:10px;border-bottom:1px solid var(--rule-strong)}
+.section-head h2{font-size:1.3rem}
+.lede{font-family:var(--serif);font-size:17px;line-height:1.65;color:var(--ink-soft);
+  margin-top:14px;max-width:64ch}
+.note{font-size:13.5px;color:var(--ink-soft);margin-top:14px;max-width:66ch;line-height:1.6}
+
+/* The caveat is an examiner's note, not a tinted alert box. */
+.caveat{border-left:2px solid var(--red-pen);padding:2px 0 2px 18px;margin:26px 0 0 26px;
+  font-family:var(--serif);font-size:16px;line-height:1.65;color:var(--ink-soft);max-width:64ch}
+.caveat strong{color:var(--ink);font-weight:600}
+
+.vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}
+.vital{padding:0 20px 0 0;border-right:1px solid var(--rule)}
+.vital:last-child{border-right:0}
+.vital:not(:first-child){padding-left:20px}
+.vital-n{font-size:1.8rem;font-weight:300;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.vital-l{font-size:12.5px;color:var(--ink-faint);margin-top:3px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;
+  font-variant-numeric:tabular-nums lining-nums;margin-top:18px}
+th{text-align:left;font-weight:500;color:var(--ink-faint);font-size:12.5px;
+  padding:0 12px 8px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
 tr:last-child td{border-bottom:0}
-td.hot{color:var(--bad);font-weight:650}
-.chart{width:100%;height:auto;margin-top:6px;overflow:visible}
-.chart .lbl{font-size:12.5px;fill:var(--text)}
-.chart .val{font-size:11.5px;fill:var(--dim)}
-.chart .sub{font-size:11px;fill:var(--faint)}
-.chart .drop{font-size:11.5px;fill:var(--bad);font-weight:650}
-.chart .axis{font-size:10.5px;fill:var(--faint)}
-.chart .grid{stroke:var(--border);stroke-width:1}
-.chart .zero{stroke:var(--muted-line);stroke-width:1;stroke-dasharray:3 3}
-.banner{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);
-border-radius:var(--r);padding:14px 16px;margin-bottom:22px;font-size:13.5px;color:var(--text)}
-.verdict{border-left:3px solid var(--bad);padding-left:14px;margin-top:14px}
-a{color:var(--accent)}
-footer{margin-top:36px;font-size:12.5px;color:var(--faint)}
+td.hot{color:var(--red-pen);font-weight:600}
+
+.chart{width:100%;height:auto;margin-top:22px;overflow:visible;display:block}
+.chart .lbl{font-size:12.5px;fill:var(--ink)}
+.chart .val{font-size:11.5px;fill:var(--ink-faint)}
+.chart .sub{font-size:11px;fill:var(--ink-faint)}
+.chart .drop{font-size:11.5px;fill:var(--red-pen);font-weight:600}
+.chart .axis{font-size:10.5px;fill:var(--ink-faint)}
+.chart .grid{stroke:var(--rule)}
+.chart .zero{stroke:var(--rule-strong);stroke-dasharray:3 3}
+
+.verdict{margin-top:30px;padding-left:18px;border-left:2px solid var(--red-pen)}
+.verdict h3{font-family:var(--serif);font-size:1.3rem;font-weight:500;color:var(--red-pen)}
+.verdict p{font-size:14.5px;color:var(--ink-soft);margin-top:12px;max-width:64ch;line-height:1.65}
+.verdict strong{color:var(--ink);font-weight:600}
+
+.colophon{padding-left:26px;margin-top:48px;padding-top:20px;
+  border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-faint)}
+
+@media(max-width:760px){
+  :root{--margin-w:28px}
+  .sheet{margin:0;border-left:0;border-right:0;box-shadow:none;padding:0 16px 48px}
+  .sheet::before{left:calc(16px + var(--margin-w) - 1px)}
+  .masthead,.section,.colophon{padding-left:14px}
+  .caveat{margin-left:14px}
+  .vitals{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .vital{border-right:0;border-bottom:1px solid var(--rule);padding:12px 0!important}
+  .vital:nth-child(even){padding-left:16px!important;border-left:1px solid var(--rule)}
+  table{font-size:12.5px}
+}
 </style></head><body>
-<div class="wrap">
-<h1>Mentor — funnel &amp; retention</h1>
-<p class="lead">Instrumentation, cohort analysis and one experiment on the
-<a href="https://github.com/Vishal-bhandary/ai-exam-mentor">Mentor</a> product.
-Generated from the DuckDB queries in <code>sql/duckdb</code> — nothing on this page is typed by hand.</p>
+<div class="sheet">
 
-<div class="banner"><strong>Synthetic data.</strong> The product has no users. These numbers come from a
-behavioural simulation that encodes stated assumptions. They demonstrate that the pipeline and the
-decision procedure work; they are not evidence about real learners.
-<a href="https://github.com/Vishal-bhandary/mentor-analytics/blob/main/python/generate_events.py">What that means →</a></div>
+<header class="masthead">
+  <h1>Where learners fall out, and what happened when we tried to fix it</h1>
+  <p>Instrumentation, cohort analysis and one experiment on
+  <a href="https://github.com/Vishal-bhandary/ai-exam-mentor">Mentor</a>, a UPSC preparation product.
+  Every figure on this page is computed by the queries in <code>sql/duckdb</code> and written here by a
+  script — nothing is typed by hand.</p>
+</header>
 
-<div class="grid">
-  <div class="kpi"><div class="eyebrow">Events</div><div class="n">168,347</div></div>
-  <div class="kpi"><div class="eyebrow">Signups</div><div class="n">737</div></div>
-  <div class="kpi"><div class="eyebrow">Activated 48h</div><div class="n">35%</div></div>
-  <div class="kpi"><div class="eyebrow">Mean D7</div><div class="n">38%</div></div>
-</div>
+<div class="caveat"><strong>The data is synthetic.</strong> The product has no users. These numbers
+come from a behavioural simulation built on stated assumptions. They demonstrate that the pipeline and
+the decision procedure work; they are not evidence about real learners.
+<a href="https://github.com/Vishal-bhandary/mentor-analytics/blob/main/python/generate_events.py">What that means</a>.</div>
 
-<div class="card">
-  <div class="eyebrow">1 — Activation funnel</div>
-  <h2>The biggest leak is the answer screen, not onboarding</h2>
-  <p class="note">Bars are % of all learners who opened the app. Red marks a step losing 15% or more of the previous step.</p>
-  <svg viewBox="0 0 760 436" class="chart" role="img" aria-label="Activation funnel"><text x="0" y="25" class="lbl">Opened the app</text><rect x="250" y="12" width="330.0" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="590.0" y="27" class="val">1,100 · 100%</text><text x="0" y="67" class="lbl">Started onboarding</text><rect x="250" y="54" width="308.9" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="568.9" y="69" class="val">1,030 · 94%</text><text x="758" y="69" class="val" text-anchor="end">−6.4%</text><text x="0" y="109" class="lbl">Step 1 — identity</text><rect x="250" y="96" width="259.4" height="20" rx="4" fill="var(--bad)" opacity="0.85"/><text x="519.4" y="111" class="val">865 · 79%</text><text x="758" y="111" class="drop" text-anchor="end">−16.0%</text><text x="0" y="151" class="lbl">Step 2 — time commitment</text><rect x="250" y="138" width="237.9" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="497.9" y="153" class="val">793 · 72%</text><text x="758" y="153" class="val" text-anchor="end">−8.3%</text><text x="0" y="193" class="lbl">Step 3 — weak papers</text><rect x="250" y="180" width="221.1" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="481.1" y="195" class="val">737 · 67%</text><text x="758" y="195" class="val" text-anchor="end">−7.1%</text><text x="0" y="235" class="lbl">Signed up</text><rect x="250" y="222" width="221.1" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="481.1" y="237" class="val">737 · 67%</text><text x="0" y="277" class="lbl">Attempted a prelims Q</text><rect x="250" y="264" width="221.1" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="481.1" y="279" class="val">737 · 67%</text><text x="0" y="319" class="lbl">Opened an answer screen</text><rect x="250" y="306" width="162.0" height="20" rx="4" fill="var(--bad)" opacity="0.85"/><text x="422.0" y="321" class="val">540 · 49%</text><text x="758" y="321" class="drop" text-anchor="end">−26.7%</text><text x="0" y="361" class="lbl">Submitted an answer</text><rect x="250" y="348" width="152.5" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="412.5" y="363" class="val">508 · 46%</text><text x="758" y="363" class="val" text-anchor="end">−5.9%</text><text x="0" y="403" class="lbl">Received an evaluation</text><rect x="250" y="390" width="152.5" height="20" rx="4" fill="var(--accent)" opacity="0.85"/><text x="412.5" y="405" class="val">508 · 46%</text></svg>
-  <p class="note">Everyone who signs up attempts a prelims question — the prelims loop is not where people fall out.
-  Once a learner opens an answer screen and submits, evaluation is effectively guaranteed. The entire loss is at the point of starting.</p>
-</div>
+<section class="section">
+  <div class="vitals">
+    <div class="vital"><div class="vital-n">168,347</div><div class="vital-l">Events</div></div>
+    <div class="vital"><div class="vital-n">737</div><div class="vital-l">Signups</div></div>
+    <div class="vital"><div class="vital-n">35%</div><div class="vital-l">Activated in 48h</div></div>
+    <div class="vital"><div class="vital-n">38%</div><div class="vital-l">Mean day-7 return</div></div>
+  </div>
+</section>
 
-<div class="card">
-  <div class="eyebrow">2 — Answer-writing drop-off</div>
-  <h2>It is the first answer, and it scales with question size</h2>
+<section class="section">
+  <div class="section-head"><h2>The biggest leak is the answer screen, not onboarding</h2></div>
+  <p class="lede">Bars show the share of everyone who opened the app. A step losing 15% or more of the
+  previous step is marked in red.</p>
+  <svg viewBox="0 0 760 436" class="chart" role="img" aria-label="Activation funnel"><text x="0" y="25" class="lbl">Opened the app</text><rect x="250" y="12" width="330.0" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="590.0" y="27" class="val">1,100 · 100%</text><text x="0" y="67" class="lbl">Started onboarding</text><rect x="250" y="54" width="308.9" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="568.9" y="69" class="val">1,030 · 94%</text><text x="758" y="69" class="val" text-anchor="end">−6.4%</text><text x="0" y="109" class="lbl">Step 1 — identity</text><rect x="250" y="96" width="259.4" height="20" rx="4" fill="var(--red-pen)" opacity="0.85"/><text x="519.4" y="111" class="val">865 · 79%</text><text x="758" y="111" class="drop" text-anchor="end">−16.0%</text><text x="0" y="151" class="lbl">Step 2 — time commitment</text><rect x="250" y="138" width="237.9" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="497.9" y="153" class="val">793 · 72%</text><text x="758" y="153" class="val" text-anchor="end">−8.3%</text><text x="0" y="193" class="lbl">Step 3 — weak papers</text><rect x="250" y="180" width="221.1" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="481.1" y="195" class="val">737 · 67%</text><text x="758" y="195" class="val" text-anchor="end">−7.1%</text><text x="0" y="235" class="lbl">Signed up</text><rect x="250" y="222" width="221.1" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="481.1" y="237" class="val">737 · 67%</text><text x="0" y="277" class="lbl">Attempted a prelims question</text><rect x="250" y="264" width="221.1" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="481.1" y="279" class="val">737 · 67%</text><text x="0" y="319" class="lbl">Opened an answer screen</text><rect x="250" y="306" width="162.0" height="20" rx="4" fill="var(--red-pen)" opacity="0.85"/><text x="422.0" y="321" class="val">540 · 49%</text><text x="758" y="321" class="drop" text-anchor="end">−26.7%</text><text x="0" y="361" class="lbl">Submitted an answer</text><rect x="250" y="348" width="152.5" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="412.5" y="363" class="val">508 · 46%</text><text x="758" y="363" class="val" text-anchor="end">−5.9%</text><text x="0" y="403" class="lbl">Received an evaluation</text><rect x="250" y="390" width="152.5" height="20" rx="4" fill="var(--ink-soft)" opacity="0.85"/><text x="412.5" y="405" class="val">508 · 46%</text></svg>
+  <p class="note">Everyone who signs up attempts a prelims question, so the prelims loop is not where
+  people fall out. Once a learner opens an answer screen and submits, marking is effectively guaranteed.
+  The entire loss sits at the point of starting.</p>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>It is the first answer, and it scales with how much there is to write</h2></div>
   <table><thead><tr><th>Attempt</th><th>Marks</th><th>Opened</th><th>Evaluated</th><th>Completion %</th><th>Abandon %</th><th>Median words written</th><th>Median seconds on screen</th></tr></thead><tbody><tr><td>First ever answer</td><td>10</td><td>96</td><td>55</td><td>57.3</td><td>42.7</td><td>33.0</td><td>99.0</td></tr><tr><td>First ever answer</td><td>15</td><td>191</td><td>74</td><td class="hot">38.7</td><td>61.3</td><td>43.0</td><td>92.0</td></tr><tr><td>Answers 2-3</td><td>10</td><td>212</td><td>139</td><td>65.6</td><td>34.4</td><td>32.0</td><td>79.0</td></tr><tr><td>Answers 2-3</td><td>15</td><td>351</td><td>190</td><td>54.1</td><td>45.9</td><td>52.0</td><td>92.0</td></tr><tr><td>Answers 4+</td><td>10</td><td>716</td><td>515</td><td>71.9</td><td>28.1</td><td>31.0</td><td>99.0</td></tr><tr><td>Answers 4+</td><td>15</td><td>1431</td><td>901</td><td>63.0</td><td>37.0</td><td>51.0</td><td>99.0</td></tr></tbody></table>
-  <p class="note">A learner's first ever 15-marker completes at 38.7%. By their fourth answer on a 10-marker it is 71.9% —
-  a 33-point spread on the same mechanic. Abandoners write a median of ~43 words against a 250-word limit and leave after ~90 seconds:
-  they did not try and fail, they estimated the cost and left.</p>
-</div>
+  <p class="note">A learner's first ever 15-marker completes at 38.7%. By their fourth answer on a
+  10-marker it is 71.9% — a 33-point spread on the same mechanic. Abandoners write a median of about 43
+  words against a 250-word limit and leave after roughly 90 seconds. They did not try and fail; they
+  estimated the cost and left.</p>
+</section>
 
-<div class="card">
-  <div class="eyebrow">3 — Retention</div>
-  <h2>Retention by weekly signup cohort</h2>
-  <svg viewBox="0 0 760 240" class="chart" role="img" aria-label="Retention curve"><line x1="42" y1="210.0" x2="744" y2="210.0" class="grid"/><text x="34" y="214.0" class="axis" text-anchor="end">0%</text><line x1="42" y1="145.3" x2="744" y2="145.3" class="grid"/><text x="34" y="149.3" class="axis" text-anchor="end">20%</text><line x1="42" y1="80.7" x2="744" y2="80.7" class="grid"/><text x="34" y="84.7" class="axis" text-anchor="end">40%</text><line x1="42" y1="16.0" x2="744" y2="16.0" class="grid"/><text x="34" y="20.0" class="axis" text-anchor="end">60%</text><polyline points="42.0,43.8 217.5,43.8 393.0,115.6 568.5,138.2 744.0,187.7" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,29.9 217.5,62.2 393.0,103.6 568.5,154.7 744.0,191.6" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,46.4 217.5,38.0 393.0,83.9 568.5,125.9 744.0,163.8" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,39.0 217.5,24.4 393.0,62.6 568.5,134.0 744.0,190.9" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,37.7 217.5,42.8 393.0,86.2 568.5,134.7 744.0,172.2" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,53.8 217.5,48.3 393.0,81.6 568.5,154.4 744.0,187.7" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,21.8 217.5,62.6 393.0,95.5 568.5,132.1 744.0,197.7" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,77.1 217.5,48.3 393.0,94.6 568.5,163.8 744.0,192.5" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,30.9 217.5,30.9 393.0,100.7 568.5,150.2 744.0,189.3" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,34.4 217.5,29.9 393.0,71.3 568.5,108.5" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,53.5 217.5,38.0 393.0,53.5 568.5,147.3" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.18"/><polyline points="42.0,42.6 217.5,42.7 393.0,86.3 568.5,140.3 744.0,185.9" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="42.0" cy="42.6" r="3.5" fill="var(--accent)"/><circle cx="217.5" cy="42.7" r="3.5" fill="var(--accent)"/><circle cx="393.0" cy="86.3" r="3.5" fill="var(--accent)"/><circle cx="568.5" cy="140.3" r="3.5" fill="var(--accent)"/><circle cx="744.0" cy="185.9" r="3.5" fill="var(--accent)"/><text x="42.0" y="32.6" class="val" text-anchor="middle">52%</text><text x="217.5" y="32.7" class="val" text-anchor="middle">52%</text><text x="393.0" y="76.3" class="val" text-anchor="middle">38%</text><text x="568.5" y="130.3" class="val" text-anchor="middle">22%</text><text x="744.0" y="175.9" class="val" text-anchor="middle">7%</text><text x="42.0" y="232" class="axis" text-anchor="middle">D1</text><text x="217.5" y="232" class="axis" text-anchor="middle">D3</text><text x="393.0" y="232" class="axis" text-anchor="middle">D7</text><text x="568.5" y="232" class="axis" text-anchor="middle">D14</text><text x="744.0" y="232" class="axis" text-anchor="middle">D30</text></svg>
-  <p class="note">Faint lines are individual weekly cohorts; the solid line is the mean. Cohorts are censored —
-  a learner who signed up four days ago has no D7, and counting that as a zero is the commonest way a retention curve is made to look worse than it is.</p>
+<section class="section">
+  <div class="section-head"><h2>Retention by weekly signup cohort</h2></div>
+  <svg viewBox="0 0 760 240" class="chart" role="img" aria-label="Retention curve"><line x1="42" y1="210.0" x2="744" y2="210.0" class="grid"/><text x="34" y="214.0" class="axis" text-anchor="end">0%</text><line x1="42" y1="145.3" x2="744" y2="145.3" class="grid"/><text x="34" y="149.3" class="axis" text-anchor="end">20%</text><line x1="42" y1="80.7" x2="744" y2="80.7" class="grid"/><text x="34" y="84.7" class="axis" text-anchor="end">40%</text><line x1="42" y1="16.0" x2="744" y2="16.0" class="grid"/><text x="34" y="20.0" class="axis" text-anchor="end">60%</text><polyline points="42.0,43.8 217.5,43.8 393.0,115.6 568.5,138.2 744.0,187.7" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,29.9 217.5,62.2 393.0,103.6 568.5,154.7 744.0,191.6" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,46.4 217.5,38.0 393.0,83.9 568.5,125.9 744.0,163.8" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,39.0 217.5,24.4 393.0,62.6 568.5,134.0 744.0,190.9" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,37.7 217.5,42.8 393.0,86.2 568.5,134.7 744.0,172.2" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,53.8 217.5,48.3 393.0,81.6 568.5,154.4 744.0,187.7" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,21.8 217.5,62.6 393.0,95.5 568.5,132.1 744.0,197.7" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,77.1 217.5,48.3 393.0,94.6 568.5,163.8 744.0,192.5" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,30.9 217.5,30.9 393.0,100.7 568.5,150.2 744.0,189.3" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,34.4 217.5,29.9 393.0,71.3 568.5,108.5" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,53.5 217.5,38.0 393.0,53.5 568.5,147.3" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/><polyline points="42.0,42.6 217.5,42.7 393.0,86.3 568.5,140.3 744.0,185.9" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="42.0" cy="42.6" r="3.2" fill="var(--red-pen)"/><circle cx="217.5" cy="42.7" r="3.2" fill="var(--red-pen)"/><circle cx="393.0" cy="86.3" r="3.2" fill="var(--red-pen)"/><circle cx="568.5" cy="140.3" r="3.2" fill="var(--red-pen)"/><circle cx="744.0" cy="185.9" r="3.2" fill="var(--red-pen)"/><text x="42.0" y="32.6" class="val" text-anchor="middle">52%</text><text x="217.5" y="32.7" class="val" text-anchor="middle">52%</text><text x="393.0" y="76.3" class="val" text-anchor="middle">38%</text><text x="568.5" y="130.3" class="val" text-anchor="middle">22%</text><text x="744.0" y="175.9" class="val" text-anchor="middle">7%</text><text x="42.0" y="232" class="axis" text-anchor="middle">D1</text><text x="217.5" y="232" class="axis" text-anchor="middle">D3</text><text x="393.0" y="232" class="axis" text-anchor="middle">D7</text><text x="568.5" y="232" class="axis" text-anchor="middle">D14</text><text x="744.0" y="232" class="axis" text-anchor="middle">D30</text></svg>
+  <p class="note">Faint lines are individual weekly cohorts and the solid line is their mean. Cohorts are
+  censored: a learner who signed up four days ago has no day-7 figure, and counting that as a zero is the
+  commonest way a retention curve is made to look worse than it is.</p>
   <table><thead><tr><th>Signup week</th><th>Size</th><th>D1 %</th><th>D3 %</th><th>D7 %</th><th>D14 %</th><th>D30 %</th></tr></thead><tbody><tr><td>2026-08-31</td><td>72</td><td>51.4</td><td>51.4</td><td>29.2</td><td>22.2</td><td>6.9</td></tr><tr><td>2026-09-07</td><td>70</td><td>55.7</td><td>45.7</td><td>32.9</td><td>17.1</td><td>5.7</td></tr><tr><td>2026-09-14</td><td>77</td><td>50.6</td><td>53.2</td><td>39.0</td><td>26.0</td><td>14.3</td></tr><tr><td>2026-09-21</td><td>68</td><td>52.9</td><td>57.4</td><td>45.6</td><td>23.5</td><td>5.9</td></tr><tr><td>2026-09-28</td><td>60</td><td>53.3</td><td>51.7</td><td>38.3</td><td>23.3</td><td>11.7</td></tr><tr><td>2026-10-05</td><td>58</td><td>48.3</td><td>50.0</td><td>39.7</td><td>17.2</td><td>6.9</td></tr><tr><td>2026-10-12</td><td>79</td><td>58.2</td><td>45.6</td><td>35.4</td><td>24.1</td><td>3.8</td></tr><tr><td>2026-10-19</td><td>56</td><td>41.1</td><td>50.0</td><td>35.7</td><td>14.3</td><td>5.4</td></tr><tr><td>2026-10-26</td><td>65</td><td>55.4</td><td>55.4</td><td>33.8</td><td>18.5</td><td>6.4</td></tr><tr><td>2026-11-02</td><td>70</td><td>54.3</td><td>55.7</td><td>42.9</td><td>31.4</td><td>—</td></tr><tr><td>2026-11-09</td><td>62</td><td>48.4</td><td>53.2</td><td>48.4</td><td>19.4</td><td>—</td></tr></tbody></table>
-</div>
+</section>
 
-<div class="card">
-  <div class="eyebrow">4 — Activation</div>
-  <h2>Activated learners return at twice the rate</h2>
+<section class="section">
+  <div class="section-head"><h2>Activated learners come back at twice the rate</h2></div>
   <table><thead><tr><th>48h behaviour</th><th>Learners</th><th>D7 %</th><th>D14 %</th><th>Avg active days</th><th>Avg answers evaluated</th></tr></thead><tbody><tr><td>Activated (both)</td><td>257</td><td>57.2</td><td>28.4</td><td>11.8</td><td>8.9</td></tr><tr><td>Mains only</td><td>7</td><td>42.9</td><td>42.9</td><td>11.3</td><td>7.9</td></tr><tr><td>Prelims only</td><td>304</td><td>28.6</td><td>21.7</td><td>7.2</td><td>2.2</td></tr><tr><td>Neither</td><td>169</td><td>26.0</td><td>11.2</td><td>5.5</td><td>2.5</td></tr></tbody></table>
-  <p class="note"><strong>Observational.</strong> Activated learners are the keen ones, and keenness causes both the
-  activation and the return. This shows the definition <em>selects</em> a retained group, which is what an activation metric is for.
-  It does not show that pushing someone over the threshold makes them retain.</p>
-</div>
+  <p class="note"><strong>This is observational.</strong> Activated learners are the keen ones, and
+  keenness causes both the activation and the return. It shows the definition selects a retained group,
+  which is what an activation metric is for. It does not show that pushing someone over the threshold
+  makes them retain.</p>
+</section>
 
-<div class="card">
-  <div class="eyebrow">5 — EXP-01 first-answer ramp</div>
-  <h2>Inconclusive, and the interval is why</h2>
-  <svg viewBox="0 0 760 202" class="chart" role="img" aria-label="Effect sizes with confidence intervals"><line x1="485.0" y1="10" x2="485.0" y2="178" class="zero"/><text x="0" y="32" class="lbl">First-answer completion rate</text><line x1="429.9" y1="28" x2="682.9" y2="28" stroke="var(--muted-line)" stroke-width="2.5"/><line x1="429.9" y1="23" x2="429.9" y2="33" stroke="var(--muted-line)" stroke-width="2"/><line x1="682.9" y1="23" x2="682.9" y2="33" stroke="var(--muted-line)" stroke-width="2"/><circle cx="556.4" cy="28" r="5" fill="var(--muted-line)"/><text x="0" y="48" class="sub">+7.0pp · 95% CI [-5.4, 19.4] · p = 0.27</text><text x="0" y="88" class="lbl">Activation within 48h</text><line x1="394.2" y1="84" x2="605.4" y2="84" stroke="var(--muted-line)" stroke-width="2.5"/><line x1="394.2" y1="79" x2="394.2" y2="89" stroke="var(--muted-line)" stroke-width="2"/><line x1="605.4" y1="79" x2="605.4" y2="89" stroke="var(--muted-line)" stroke-width="2"/><circle cx="499.3" cy="84" r="5" fill="var(--muted-line)"/><text x="0" y="104" class="sub">+1.4pp · 95% CI [-8.9, 11.8] · p = 0.786</text><text x="0" y="144" class="lbl">D7 return</text><line x1="310.6" y1="140" x2="521.7" y2="140" stroke="var(--muted-line)" stroke-width="2.5"/><line x1="310.6" y1="135" x2="310.6" y2="145" stroke="var(--muted-line)" stroke-width="2"/><line x1="521.7" y1="135" x2="521.7" y2="145" stroke="var(--muted-line)" stroke-width="2"/><circle cx="416.7" cy="140" r="5" fill="var(--muted-line)"/><text x="0" y="160" class="sub">-6.7pp · 95% CI [-17.1, 3.6] · p = 0.204</text><text x="281.0" y="196" class="axis" text-anchor="middle">-20pp</text><text x="383.0" y="196" class="axis" text-anchor="middle">-10pp</text><text x="485.0" y="196" class="axis" text-anchor="middle">+0pp</text><text x="587.0" y="196" class="axis" text-anchor="middle">+10pp</text><text x="689.0" y="196" class="axis" text-anchor="middle">+20pp</text></svg>
+<section class="section">
+  <div class="section-head"><h2>The experiment came back inconclusive, and the interval is why</h2></div>
+  <svg viewBox="0 0 760 202" class="chart" role="img" aria-label="Effect sizes with confidence intervals"><line x1="485.0" y1="10" x2="485.0" y2="178" class="zero"/><text x="0" y="32" class="lbl">First-answer completion rate</text><line x1="429.9" y1="28" x2="682.9" y2="28" stroke="var(--ink-faint)" stroke-width="2.5"/><line x1="429.9" y1="23" x2="429.9" y2="33" stroke="var(--ink-faint)" stroke-width="2"/><line x1="682.9" y1="23" x2="682.9" y2="33" stroke="var(--ink-faint)" stroke-width="2"/><circle cx="556.4" cy="28" r="5" fill="var(--ink-faint)"/><text x="0" y="48" class="sub">+7.0pp · 95% CI [-5.4, 19.4] · p = 0.27</text><text x="0" y="88" class="lbl">Activation within 48h</text><line x1="394.2" y1="84" x2="605.4" y2="84" stroke="var(--ink-faint)" stroke-width="2.5"/><line x1="394.2" y1="79" x2="394.2" y2="89" stroke="var(--ink-faint)" stroke-width="2"/><line x1="605.4" y1="79" x2="605.4" y2="89" stroke="var(--ink-faint)" stroke-width="2"/><circle cx="499.3" cy="84" r="5" fill="var(--ink-faint)"/><text x="0" y="104" class="sub">+1.4pp · 95% CI [-8.9, 11.8] · p = 0.786</text><text x="0" y="144" class="lbl">D7 return</text><line x1="310.6" y1="140" x2="521.7" y2="140" stroke="var(--ink-faint)" stroke-width="2.5"/><line x1="310.6" y1="135" x2="310.6" y2="145" stroke="var(--ink-faint)" stroke-width="2"/><line x1="521.7" y1="135" x2="521.7" y2="145" stroke="var(--ink-faint)" stroke-width="2"/><circle cx="416.7" cy="140" r="5" fill="var(--ink-faint)"/><text x="0" y="160" class="sub">-6.7pp · 95% CI [-17.1, 3.6] · p = 0.204</text><text x="281.0" y="196" class="axis" text-anchor="middle">-20pp</text><text x="383.0" y="196" class="axis" text-anchor="middle">-10pp</text><text x="485.0" y="196" class="axis" text-anchor="middle">+0pp</text><text x="587.0" y="196" class="axis" text-anchor="middle">+10pp</text><text x="689.0" y="196" class="axis" text-anchor="middle">+20pp</text></svg>
   <table><thead><tr><th>Metric</th><th>Role</th><th>Control</th><th>Treatment</th><th>Lift (pp)</th><th>95% CI (pp)</th><th>z</th><th>p</th><th>Significant</th></tr></thead><tbody><tr><td>First-answer completion rate</td><td>primary</td><td>44.4%  (63/142)</td><td>51.4%  (57/111)</td><td>7.0</td><td>[-5.4, 19.4]</td><td>1.1</td><td>0.27</td><td>no</td></tr><tr><td>Activation within 48h</td><td>secondary</td><td>37.1%  (66/178)</td><td>38.5%  (62/161)</td><td>1.4</td><td>[-8.9, 11.8]</td><td>0.3</td><td>0.786</td><td>no</td></tr><tr><td>D7 return</td><td>secondary</td><td>42.1%  (75/178)</td><td>35.4%  (57/161)</td><td>-6.7</td><td>[-17.1, 3.6]</td><td>-1.3</td><td>0.204</td><td>no</td></tr></tbody></table>
   <p class="note">Guardrails:</p>
   <table><thead><tr><th>Guardrail</th><th>Control</th><th>Treatment</th><th>Delta</th><th>t</th><th>Verdict</th></tr></thead><tbody><tr><td>Answers evaluated per learner</td><td>4.8</td><td>4.5</td><td>-0.3</td><td>-0.6</td><td>held</td></tr><tr><td>Active days per learner</td><td>7.9</td><td>7.9</td><td>0.0</td><td>—</td><td>held</td></tr><tr><td>Prelims attempted per learner</td><td>80.4</td><td>74.7</td><td>-5.7</td><td>—</td><td>moved</td></tr></tbody></table>
-  <div class="verdict">
-    <h2>Decision: do not ship. Keep the flag at 50%.</h2>
-    <p class="note">The minimum detectable effect at this sample was
-    <strong>25.1 pp</strong>;
-    the observed effect was <strong>7.0 pp</strong>.
-    Detecting it at 80% power needs <strong>802.0</strong> first answers per arm —
-    6.3x the current sample.</p>
-    <p class="note">“Not significant” here does not mean the fix failed. It means this test could not have
-    resolved the question either way. Shipping on a directional read, or abandoning a directionally correct
-    effect, would both be wrong. D7 is −6.7pp — noise at this n, but it points the wrong way, so the stopping
-    condition is written down in advance: if D7 is still negative when the primary reaches significance,
-    the ramp does not ship regardless of the primary.</p>
-  </div>
-</div>
 
-<footer>Generated by <code>python/build_dashboard.py</code>. Full write-up:
+  <div class="verdict">
+    <h3>Decision: do not ship. Hold the flag at 50%.</h3>
+    <p>The minimum detectable effect at this sample was
+    <strong>25.1 pp</strong>. The observed
+    effect was <strong>7.0 pp</strong>. Detecting it at 80% power needs
+    <strong>802.0</strong> first answers per arm,
+    about 6.3x the sample we had.</p>
+    <p>&ldquo;Not significant&rdquo; here does not mean the fix failed. It means this test could not have
+    resolved the question either way. Shipping on a directional read and abandoning a directionally correct
+    effect would both be wrong. Day-7 return is &minus;6.7 points, which is noise at this sample but points
+    the wrong way, so the stopping condition is written down in advance: if day-7 is still negative when the
+    primary metric reaches significance, the ramp does not ship whatever the primary says.</p>
+  </div>
+</section>
+
+<footer class="colophon">Built by <code>python/build_dashboard.py</code> from the same queries that
+produce <code>results/</code>. The full write-up is in
 <a href="https://github.com/Vishal-bhandary/mentor-analytics/blob/main/docs/teardown.md">docs/teardown.md</a>.</footer>
+
 </div>
 </body></html>

@@ -16,7 +16,7 @@ absolute counts always fall, and the question is where they fall fastest.
 | 4 | Step 2 — time commitment | 793 | 72.1 | 91.7 | 8.3 |
 | 5 | Step 3 — weak papers | 737 | 67 | 92.9 | 7.1 |
 | 6 | Signed up | 737 | 67 | 100 | 0 |
-| 7 | Attempted a prelims Q | 737 | 67 | 100 | 0 |
+| 7 | Attempted a prelims question | 737 | 67 | 100 | 0 |
 | 8 | Opened an answer screen | 540 | 49.1 | 73.3 | 26.7 |
 | 9 | Submitted an answer | 508 | 46.2 | 94.1 | 5.9 |
 | 10 | Received an evaluation | 508 | 46.2 | 100 | 0 |

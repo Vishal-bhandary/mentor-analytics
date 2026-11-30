@@ -27,7 +27,7 @@ unpivoted AS (
     UNION ALL SELECT 4,  'Step 2 — time commitment',  s4_commitment FROM step_sets
     UNION ALL SELECT 5,  'Step 3 — weak papers',      s5_diagnosis  FROM step_sets
     UNION ALL SELECT 6,  'Signed up',                 s6_signed_up  FROM step_sets
-    UNION ALL SELECT 7,  'Attempted a prelims Q',     s7_any_mcq    FROM step_sets
+    UNION ALL SELECT 7,  'Attempted a prelims question',     s7_any_mcq    FROM step_sets
     UNION ALL SELECT 8,  'Opened an answer screen',   s8_answer_opened   FROM step_sets
     UNION ALL SELECT 9,  'Submitted an answer',       s9_answer_submitted FROM step_sets
     UNION ALL SELECT 10, 'Received an evaluation',    s10_evaluated FROM step_sets
