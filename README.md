@@ -165,8 +165,8 @@ unverifiable, which is the same thing as not having committed them.
 
 | Repo | What it is |
 |---|---|
-| [ai-exam-mentor](https://github.com/Vishal-bhandary/ai-exam-mentor) | The product. Its [`docs/metrics.md`](https://github.com/Vishal-bhandary/ai-exam-mentor/blob/main/docs/metrics.md) is the event taxonomy these queries read as the source of truth. |
-| [llm-answer-eval](https://github.com/Vishal-bhandary/llm-answer-eval) | How far an LLM can be trusted to mark a Mains answer. |
+| [ai-exam-mentor](https://github.com/Vishal-bhandary/ai-exam-mentor) · [**live app →**](https://vishal-bhandary.github.io/ai-exam-mentor/) | The product. Its [`docs/metrics.md`](https://github.com/Vishal-bhandary/ai-exam-mentor/blob/main/docs/metrics.md) is the event taxonomy these queries read as the source of truth. |
+| [llm-answer-eval](https://github.com/Vishal-bhandary/llm-answer-eval) · [**results →**](https://vishal-bhandary.github.io/llm-answer-eval/) | How far an LLM can be trusted to mark a Mains answer. |
 
 ---
 
