@@ -7,6 +7,8 @@ Instrumentation, funnel and cohort analysis, and one experiment on the
 find where learners fall out, build a fix for the biggest leak, run it as an
 experiment, and read the result honestly.
 
+![The dashboard](docs/screenshots/dashboard-light.png)
+
 **→ [The full teardown](docs/teardown.md)** is the thing to read.
 
 ---

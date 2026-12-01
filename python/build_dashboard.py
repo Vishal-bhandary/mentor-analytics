@@ -41,7 +41,13 @@ def table_html(cols, rows, highlight_col=None, highlight_fn=None) -> str:
             txt = "—" if v is None else (f"{v:,.1f}" if isinstance(v, float) else str(v))
             cells.append(f"<td{cls}>{html.escape(txt)}</td>")
         body.append("<tr>" + "".join(cells) + "</tr>")
-    return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
+    # Headers are nowrap, so a six-column table is wider than a phone. The
+    # wrapper scrolls it rather than letting it push the whole page sideways.
+    return (
+        f'<div class="tw" role="region" tabindex="0" aria-label="Data table">'
+        f"<table><thead><tr>{head}</tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
 
 
 def funnel_svg(rows) -> str:
@@ -56,7 +62,7 @@ def funnel_svg(rows) -> str:
         # the drop annotation cannot collide on the 100% row.
         bw = max(2, (pct_top or 0) / 100 * (w - 430))
         hot = drop is not None and drop >= 15
-        colour = "var(--red-pen)" if hot else "var(--ink-soft)"
+        colour = "var(--rose)" if hot else "var(--primary)"
         # The drop is only alarming when it is large; colouring every drop red
         # trains the reader to ignore the colour.
         drop_cls = "drop" if hot else "val"
@@ -96,10 +102,10 @@ def retention_svg(rows) -> str:
         f'<text x="{ml + pw * i / (len(days) - 1):.1f}" y="{h - 8}" class="axis" text-anchor="middle">D{d}</text>'
         for i, d in enumerate(days)
     )
-    faint = "".join(f'<polyline points="{s}" fill="none" stroke="var(--ink-soft)" stroke-width="1" opacity="0.22"/>' for s in series)
+    faint = "".join(f'<polyline points="{s}" fill="none" stroke="var(--ink-3)" stroke-width="1" opacity="0.22"/>' for s in series)
     mean_line = (
         f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in mpts)}" fill="none" stroke="var(--ink)" stroke-width="2"/>'
-        + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="var(--red-pen)"/>' for x, y in mpts)
+        + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="var(--rose)"/>' for x, y in mpts)
         + "".join(f'<text x="{x:.1f}" y="{y - 10:.1f}" class="val" text-anchor="middle">{v:.0f}%</text>'
                   for (x, y), v in zip(mpts, [m for m in means if m is not None]))
     )
@@ -119,7 +125,7 @@ def ci_svg(rows) -> str:
         metric, _role, _c, _t, lift, ci, _z, p, sig = r
         lo, hi = (float(v) for v in ci.strip("[]").split(","))
         y = 28 + i * row_h
-        colour = "var(--green-pen)" if sig == "yes" else "var(--ink-faint)"
+        colour = "var(--green)" if sig == "yes" else "var(--ink-4)"
         parts.append(
             f'<text x="0" y="{y + 4}" class="lbl">{html.escape(metric)}</text>'
             f'<line x1="{x(lo):.1f}" y1="{y}" x2="{x(hi):.1f}" y2="{y}" stroke="{colour}" stroke-width="2.5"/>'
@@ -135,104 +141,115 @@ def ci_svg(rows) -> str:
 
 CSS = """
 :root{
-  --paper:#fbfaf7; --paper-sunk:#f1efe9; --paper-raised:#fff;
-  --ink:#16181d; --ink-soft:#5b606b; --ink-faint:#8d919b;
-  --rule:#dfdbd1; --rule-strong:#c6c1b4;
-  --red-pen:#ae2c21; --red-pen-soft:#f3e3e1;
-  --blue-pen:#2a4a72; --green-pen:#2f6b4f; --amber-pen:#8a6116;
-  --margin-w:60px;
-  --sans:'Public Sans',ui-sans-serif,-apple-system,'Segoe UI',sans-serif;
-  --serif:'Newsreader',ui-serif,Georgia,serif;
+  --bg:#f6f5fd; --surface:#fff; --surface-sunk:#f4f3fb;
+  --ink:#1c1b33; --ink-2:#45436a; --ink-3:#6e6c92; --ink-4:#9b99b8;
+  --line:#ecebf6; --line-2:#dedcee;
+  --primary:#6c4bf4; --primary-soft:#efebff; --primary-soft2:#f6f3ff;
+  --green:#10956b; --green-soft:#e3f6ef;
+  --amber:#c07d12; --amber-soft:#fdf1dd;
+  --rose:#d9435e; --rose-soft:#fdeaed;
+  --blue:#2f6fed; --blue-soft:#e8f0ff;
+  --r:12px; --r-lg:16px; --pill:999px;
+  --sh-1:0 1px 2px rgba(28,27,51,.04);
+  --sh-2:0 2px 8px rgba(28,27,51,.05),0 1px 2px rgba(28,27,51,.04);
+  --sans:'Plus Jakarta Sans',ui-sans-serif,-apple-system,'Segoe UI',sans-serif;
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --paper:#14161a; --paper-sunk:#0f1114; --paper-raised:#1b1e24;
-  --ink:#eceae5; --ink-soft:#a0a39c; --ink-faint:#70737c;
-  --rule:#2c2f36; --rule-strong:#434750;
-  --red-pen:#e8695c; --red-pen-soft:#35201e;
-  --blue-pen:#86aad8; --green-pen:#6fc49b; --amber-pen:#d7a84a;
+  --bg:#121122; --surface:#1b1a2e; --surface-sunk:#17162a;
+  --ink:#f0eff8; --ink-2:#c5c3dd; --ink-3:#9d9bbd; --ink-4:#767492;
+  --line:#2b2944; --line-2:#383553;
+  --primary:#8f74ff; --primary-soft:#272246; --primary-soft2:#211d3c;
+  --green:#4fcfa2; --green-soft:#16302a;
+  --amber:#e2ae55; --amber-soft:#32281a;
+  --rose:#f3798f; --rose-soft:#331d27;
+  --blue:#7ea8ff; --blue-soft:#1b2440;
+  --sh-1:0 1px 2px rgba(0,0,0,.3);
+  --sh-2:0 2px 8px rgba(0,0,0,.28);
 }}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper-sunk);color:var(--ink);
-  font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.015em;line-height:1.2}
-h1{font-size:clamp(1.7rem,1.2rem+1.8vw,2.3rem)}
-h2{font-size:1.22rem}
-h3{font-size:1rem;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.025em;line-height:1.22}
+h1{font-size:clamp(1.65rem,1.2rem+1.7vw,2.15rem)}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
 p{margin:0 0 .8em}p:last-child{margin-bottom:0}
-a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
-a:hover{text-decoration-color:var(--red-pen)}
-code{font-family:var(--mono);font-size:.88em}
+a{color:var(--primary);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-sunk);
+  padding:1px 5px;border-radius:5px}
 
-/* The report is a sheet on a desk, with a ruled margin. */
-.sheet{max-width:900px;margin:30px auto 80px;background:var(--paper);
-  border:1px solid var(--rule);
-  box-shadow:0 1px 2px rgba(22,24,29,.04),0 10px 30px -22px rgba(22,24,29,.25);
-  display:grid;grid-template-columns:var(--margin-w) minmax(0,1fr);
-  padding:0 36px 64px;position:relative}
-.sheet::before{content:'';position:absolute;top:0;bottom:0;
-  left:calc(36px + var(--margin-w) - 1px);width:1px;background:var(--rule)}
-.sheet>*{grid-column:2}
+/* Cards on a lavender ground — the same system the product uses. */
+.sheet{max-width:960px;margin:0 auto;padding:30px 22px 80px}
+.sheet>*{min-width:0}
 
-.masthead{padding:46px 0 26px;padding-left:26px;border-bottom:1px solid var(--rule-strong)}
-.masthead h1{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
-.masthead p{color:var(--ink-soft);margin-top:10px;max-width:62ch}
+.masthead{background:linear-gradient(135deg,#6c4bf4 0%,#8a63ff 55%,#a885ff 100%);
+  color:#fff;border-radius:var(--r-lg);padding:30px 32px;
+  box-shadow:0 10px 30px -14px rgba(108,75,244,.55)}
+.masthead h1{color:#fff}
+.masthead p{color:rgba(255,255,255,.88);margin-top:10px;max-width:64ch;font-size:14px}
+/* The global link and code colours are unreadable on the gradient. */
+.masthead a{color:#fff;text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,.55);text-underline-offset:3px}
+.masthead code{background:rgba(255,255,255,.2);color:#fff}
 
-.section{padding-left:26px;padding-top:40px}
-.section-head{padding-bottom:10px;border-bottom:1px solid var(--rule-strong)}
-.section-head h2{font-size:1.3rem}
-.lede{font-family:var(--serif);font-size:17px;line-height:1.65;color:var(--ink-soft);
-  margin-top:14px;max-width:64ch}
-.note{font-size:13.5px;color:var(--ink-soft);margin-top:14px;max-width:66ch;line-height:1.6}
+.section{margin-top:26px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--sh-2)}
+.section-bare{background:none;border:0;box-shadow:none;padding:0}
+.section-head{margin-bottom:12px}
+.section-head h2{font-size:1.2rem}
+.lede{font-size:15px;line-height:1.7;color:var(--ink-2);max-width:66ch}
+.note{font-size:13px;color:var(--ink-4);margin-top:14px;max-width:68ch;line-height:1.6}
 
-/* The caveat is an examiner's note, not a tinted alert box. */
-.caveat{border-left:2px solid var(--red-pen);padding:2px 0 2px 18px;margin:26px 0 0 26px;
-  font-family:var(--serif);font-size:16px;line-height:1.65;color:var(--ink-soft);max-width:64ch}
-.caveat strong{color:var(--ink);font-weight:600}
+.caveat{background:var(--amber-soft);border-left:3px solid var(--amber);
+  border-radius:var(--r);padding:14px 16px;margin-top:20px;
+  font-size:13.5px;line-height:1.62;color:var(--ink-2);max-width:none}
+.caveat strong{color:var(--ink);font-weight:700}
+.caveat-top{margin-top:22px;box-shadow:var(--sh-1)}
 
-.vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}
-.vital{padding:0 20px 0 0;border-right:1px solid var(--rule)}
-.vital:last-child{border-right:0}
-.vital:not(:first-child){padding-left:20px}
-.vital-n{font-size:1.8rem;font-weight:300;letter-spacing:-.03em;
+.vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:4px}
+.vital{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 16px;box-shadow:var(--sh-1)}
+.vital-n{font-size:1.5rem;font-weight:800;letter-spacing:-.035em;
   font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
-.vital-l{font-size:12.5px;color:var(--ink-faint);margin-top:3px}
+.vital-l{font-size:12px;color:var(--ink-4);margin-top:2px;font-weight:600}
 
-table{width:100%;border-collapse:collapse;font-size:13.5px;
-  font-variant-numeric:tabular-nums lining-nums;margin-top:18px}
-th{text-align:left;font-weight:500;color:var(--ink-faint);font-size:12.5px;
-  padding:0 12px 8px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
-td{padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+.tw{overflow-x:auto;margin-top:16px;-webkit-overflow-scrolling:touch}
+.tw:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:6px}
+table{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;
+  font-variant-numeric:tabular-nums lining-nums}
+th{text-align:left;font-weight:700;color:var(--ink-4);font-size:11.5px;
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:0 12px 9px 0;border-bottom:1px solid var(--line-2);white-space:nowrap}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
 tr:last-child td{border-bottom:0}
-td.hot{color:var(--red-pen);font-weight:600}
+td.hot{color:var(--rose);font-weight:700}
 
-.chart{width:100%;height:auto;margin-top:22px;overflow:visible;display:block}
-.chart .lbl{font-size:12.5px;fill:var(--ink)}
-.chart .val{font-size:11.5px;fill:var(--ink-faint)}
-.chart .sub{font-size:11px;fill:var(--ink-faint)}
-.chart .drop{font-size:11.5px;fill:var(--red-pen);font-weight:600}
-.chart .axis{font-size:10.5px;fill:var(--ink-faint)}
-.chart .grid{stroke:var(--rule)}
-.chart .zero{stroke:var(--rule-strong);stroke-dasharray:3 3}
+.chart{width:100%;height:auto;margin-top:6px;overflow:visible;display:block}
+.chart .lbl{font-size:12.5px;fill:var(--ink);font-weight:600}
+.chart .val{font-size:11.5px;fill:var(--ink-4)}
+.chart .sub{font-size:11px;fill:var(--ink-4)}
+.chart .drop{font-size:11.5px;fill:var(--rose);font-weight:700}
+.chart .axis{font-size:10.5px;fill:var(--ink-4)}
+.chart .grid{stroke:var(--line)}
+.chart .zero{stroke:var(--line-2);stroke-dasharray:3 3}
 
-.verdict{margin-top:30px;padding-left:18px;border-left:2px solid var(--red-pen)}
-.verdict h3{font-family:var(--serif);font-size:1.3rem;font-weight:500;color:var(--red-pen)}
-.verdict p{font-size:14.5px;color:var(--ink-soft);margin-top:12px;max-width:64ch;line-height:1.65}
-.verdict strong{color:var(--ink);font-weight:600}
+.verdict{background:var(--rose-soft);border-left:3px solid var(--rose);
+  border-radius:var(--r);padding:18px 20px;margin-top:22px}
+.verdict h3{font-size:1.12rem;color:var(--rose)}
+.verdict p{font-size:14px;color:var(--ink-2);margin-top:10px;max-width:66ch;line-height:1.65}
+.verdict strong{color:var(--ink);font-weight:700}
 
-.colophon{padding-left:26px;margin-top:48px;padding-top:20px;
-  border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-faint)}
+.colophon{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink-4);text-align:center}
 
 @media(max-width:760px){
-  :root{--margin-w:28px}
-  .sheet{margin:0;border-left:0;border-right:0;box-shadow:none;padding:0 16px 48px}
-  .sheet::before{left:calc(16px + var(--margin-w) - 1px)}
-  .masthead,.section,.colophon{padding-left:14px}
-  .caveat{margin-left:14px}
-  .vitals{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
-  .vital{border-right:0;border-bottom:1px solid var(--rule);padding:12px 0!important}
-  .vital:nth-child(even){padding-left:16px!important;border-left:1px solid var(--rule)}
-  table{font-size:12.5px}
+  .sheet{padding:0 14px 48px}
+  .masthead{border-radius:0;margin:0 -14px;padding:26px 18px}
+  .card{padding:18px 16px}
+  .vitals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  table{font-size:12px}
 }
 """
 
@@ -267,12 +284,12 @@ def main() -> None:
   script — nothing is typed by hand.</p>
 </header>
 
-<div class="caveat"><strong>The data is synthetic.</strong> The product has no users. These numbers
+<div class="caveat caveat-top"><strong>The data is synthetic.</strong> The product has no users. These numbers
 come from a behavioural simulation built on stated assumptions. They demonstrate that the pipeline and
 the decision procedure work; they are not evidence about real learners.
 <a href="https://github.com/Vishal-bhandary/mentor-analytics/blob/main/python/generate_events.py">What that means</a>.</div>
 
-<section class="section">
+<section class="section section-bare">
   <div class="vitals">
     <div class="vital"><div class="vital-n">{n_events:,}</div><div class="vital-l">Events</div></div>
     <div class="vital"><div class="vital-n">{n_signups:,}</div><div class="vital-l">Signups</div></div>
@@ -352,9 +369,11 @@ produce <code>results/</code>. The full write-up is in
 <title>Mentor — where learners fall out</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="description" content="Funnel, retention and experiment teardown of the Mentor UPSC preparation product.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbfaf7'/%3E%3Crect x='6' y='4' width='1.2' height='24' fill='%23dfdbd1'/%3E%3Cpath d='M11 23V11h2.6v12H11zm5.7 0v-8h2.6v8h-2.6zm5.7 0v-5H25v5h-2.6z' fill='%2316181d'/%3E%3Cpath d='M10 26.5Q17 24.5 25 26.5' fill='none' stroke='%23ae2c21' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f6f5fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121122" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237d5cff'/%3E%3Cstop offset='1' stop-color='%235b34e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 24V13h2.8v11H9zm5.6 0V8h2.8v16h-2.8zm5.6 0v-7H23v7h-2.8z' fill='%23fff'/%3E%3C/svg%3E">
 <style>{CSS}</style></head><body>{body}</body></html>"""
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(doc, encoding="utf-8")
